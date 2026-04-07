@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 
+from fun.infrastructure.observability import traceable
 from fun.orchestration.supervisor import LLMFn
 
 
@@ -29,6 +30,7 @@ class EffectivenessAgent:
     def _normalize(text: str) -> str:
         return " ".join(text.lower().split()).strip()
 
+    @traceable(name="agent.effectiveness")
     def evaluate(self, documents: list[str]) -> list[dict]:
         # Pass 1: per-document extraction.
         per_doc: list[list[str]] = [self._extract(doc) for doc in documents]

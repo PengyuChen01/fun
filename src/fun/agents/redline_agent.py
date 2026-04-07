@@ -5,6 +5,7 @@ import json
 from typing import Any, Callable
 
 from fun.infrastructure.doc_snapshot import DocumentSnapshotManager
+from fun.infrastructure.observability import traceable
 from fun.orchestration.supervisor import LLMFn
 
 
@@ -47,6 +48,7 @@ class RedlineAgent:
     def rollback(self) -> str:
         return self.snapshots.rollback()
 
+    @traceable(name="agent.redline")
     def redline(self, document: str) -> str:
         self.snapshot(document)
         current = document

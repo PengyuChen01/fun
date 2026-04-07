@@ -10,6 +10,8 @@ import asyncio
 from dataclasses import dataclass, field
 from typing import Any, Awaitable, Callable, Protocol
 
+from fun.infrastructure.observability import traceable
+
 
 ActivityFn = Callable[[], Awaitable[Any]]
 
@@ -100,6 +102,7 @@ class DurableOrchestrator:
     async def get_status(self, task_id: str) -> TaskRecord | None:
         return await self.store.get(task_id)
 
+    @traceable(name="orchestration.durable.run")
     async def run(self, task_id: str) -> TaskRecord:
         activities = self._activities.get(task_id, [])
         record = await self.store.update(task_id, status="running")

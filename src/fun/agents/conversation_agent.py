@@ -1,6 +1,7 @@
 """Thin wrapper around the supervisor LangGraph for chat-style interaction."""
 from __future__ import annotations
 
+from fun.infrastructure.observability import traceable
 from fun.orchestration.supervisor import LLMFn, build_supervisor_graph
 
 
@@ -17,6 +18,7 @@ class ConversationAgent:
             supervisor_llm, retrieval_llm, analysis_llm
         )
 
+    @traceable(name="agent.conversation")
     def chat(self, user_message: str) -> str:
         state = {
             "messages": [{"role": "user", "content": user_message}],
