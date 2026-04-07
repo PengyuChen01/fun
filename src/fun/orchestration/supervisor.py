@@ -10,6 +10,7 @@ from typing import Any, Callable, Literal, TypedDict
 
 from langgraph.graph import END, StateGraph
 
+from fun.tools.interceptor import ToolInterceptor
 from fun.tools.rag_tools import RAG_TOOLS
 
 Route = Literal["retrieval", "analysis", "finish"]
@@ -31,6 +32,7 @@ class SubAgent:
     temperature: float
     llm: LLMFn
     tools: dict[str, Callable[..., Any]] = field(default_factory=dict)
+    interceptor: ToolInterceptor | None = None
 
     def step(self, state: SupervisorState) -> SupervisorState:
         messages = list(state.get("messages", []))
@@ -45,9 +47,18 @@ class SubAgent:
             if tool is None:
                 raise ValueError(f"{self.name} requested unknown tool: {call['name']}")
             args = dict(call.get("args", {}))
-            if "data_universe_id" not in args and state.get("data_universe_id"):
-                args["data_universe_id"] = state["data_universe_id"]
-            result = tool(**args)
+            if self.interceptor is not None:
+                result = self.interceptor.invoke(
+                    call["name"],
+                    tool,
+                    args,
+                    agent=self.name,
+                    data_universe_id=state.get("data_universe_id"),
+                )
+            else:
+                if "data_universe_id" not in args and state.get("data_universe_id"):
+                    args["data_universe_id"] = state["data_universe_id"]
+                result = tool(**args)
             messages.append(
                 {"role": "tool", "name": call["name"], "content": str(result)}
             )
@@ -62,6 +73,7 @@ def build_supervisor_graph(
     retrieval_llm: LLMFn,
     analysis_llm: LLMFn,
     rag_tools: dict[str, Callable[..., Any]] | None = None,
+    interceptor: ToolInterceptor | None = None,
 ):
     """Build a LangGraph StateGraph implementing the supervisor pattern.
 
@@ -71,7 +83,11 @@ def build_supervisor_graph(
     tools = rag_tools if rag_tools is not None else RAG_TOOLS
 
     retrieval = SubAgent(
-        name="retrieval", temperature=0.0, llm=retrieval_llm, tools=tools
+        name="retrieval",
+        temperature=0.0,
+        llm=retrieval_llm,
+        tools=tools,
+        interceptor=interceptor,
     )
     analysis = SubAgent(name="analysis", temperature=1.0, llm=analysis_llm, tools={})
 
