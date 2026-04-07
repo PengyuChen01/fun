@@ -1,0 +1,1 @@
+Done. Scaffolded `src/fun/` with all layers, working `LLMClientFactory` dispatching to Anthropic/Gemini/Azure clients, mocked smoke tests, and verified the import path.
