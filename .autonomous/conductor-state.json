@@ -1,0 +1,97 @@
+{
+  "session_id": "conductor-1775534802",
+  "mission": "\u8bbe\u8ba1\u5e76\u5b9e\u73b0\u6587\u6863\u5206\u6790 Agent \u7cfb\u7edf\uff1a\u5206\u5c42\u67b6\u6784(API/\u7f16\u6392/Agent/LLM\u5ba2\u6237\u7aef/\u5de5\u5177/\u57fa\u7840\u8bbe\u65bd)\uff0cLangGraph Supervisor \u62c6\u5206\u68c0\u7d22(temp=0,5\u4e2aRAG\u5de5\u5177)\u4e0e\u5206\u6790(temp=1)\u5b50Agent\uff0c5\u79cdAgent\u7c7b\u578b(\u5bf9\u8bdd/\u89c4\u5219\u8bc4\u4f30Pydantic/Schema\u63d0\u53d6ReAct/Redline MCP Word/\u6709\u6548\u72b6\u60012-pass)\uff0cLLM Abstract Factory \u652f\u6301 Azure/Gemini/Anthropic \u70ed\u5207\u6362+DB\u914d\u7f6e\uff0cDurable Task SDK \u957f\u4efb\u52a1\uff0cKey Vault \u5355\u4f8b+\u9884\u70ed+\u9000\u907f\u91cd\u8bd5\uff0c\u5f3a\u5236 data_universe_id \u8fc7\u6ee4\uff0cInterceptor \u5de5\u5177\u8c03\u7528\u9650\u5236\uff0cLLM 5\u6b21\u91cd\u8bd5+\u6a21\u578b\u964d\u7ea7+\u5feb\u7167\u56de\u6eda\uff0cLangSmith @traceable + Blob \u4e2d\u95f4\u4ea7\u7269",
+  "phase": "directed",
+  "max_sprints": 10,
+  "max_directed_sprints": 7,
+  "sprints": [
+    {
+      "number": 1,
+      "direction": "Scaffold the layered project structure (api/orchestration/agents/llm_clients/tools/infrastructure) with pyproject.toml and stub modules; implement the LLM Abstract Factory supporting Azure/Gemini/Anthropic with DB-driven agent config loading.",
+      "status": "complete",
+      "commits": [
+        "d76a215 first commit"
+      ],
+      "summary": "Scaffolded layered Python package under src/fun/ (api, orchestration, agents, llm_clients, tools, infrastructure) with pyproject.toml. Implemented LLMClientFactory dispatching to Anthropic, Gemini, Azure OpenAI clients behind an abstract LLMClient base, plus DB-driven AgentConfig loader and smoke tests with mocked SDKs.",
+      "direction_complete": true
+    },
+    {
+      "number": 2,
+      "direction": "Implement LangGraph Supervisor pattern in src/fun/orchestration: a supervisor that routes between a Retrieval sub-agent (temperature=0, bound to 5 RAG tools \u2014 semantic_search, by_chapter, by_chunk, by_page, full_text) and an Analysis sub-agent (temperature=1, no tools). All RAG tools must enforce a data_universe_id filter. Add unit tests with mocked tools/LLM.",
+      "status": "running",
+      "commits": [],
+      "summary": ""
+    },
+    {
+      "number": 3,
+      "direction": "Implement the 5 Agent types in src/fun/agents: ConversationAgent (uses supervisor), RuleEvaluationAgent (Pydantic structured output schema), SchemaExtractionAgent (ReAct loop with 30-min timeout), RedlineAgent (ReAct + MCP Word tool stubs + snapshot/rollback), EffectivenessAgent (2-pass: LLM extraction + deterministic reconciliation). Add unit tests.",
+      "status": "running",
+      "commits": [],
+      "summary": ""
+    },
+    {
+      "number": 4,
+      "direction": "Implement Durable Task long-running execution: Orchestrator that schedules Activities executing LLM calls and notifies the main service via Callback. Add the API route layer (FastAPI) wiring agent endpoints into orchestration. Include tests.",
+      "status": "running",
+      "commits": [],
+      "summary": ""
+    },
+    {
+      "number": 5,
+      "direction": "Implement security and infrastructure: KeyVault singleton with startup pre-warm and exponential-backoff retry, and a tool-call Interceptor that enforces allowlists/permissions and injects data_universe_id. Wire interceptor into the supervisor's tool dispatch.",
+      "status": "running",
+      "commits": [],
+      "summary": ""
+    },
+    {
+      "number": 6,
+      "direction": "Implement fault tolerance: LLM call wrapper with 5-attempt retry, model-tier downgrade fallback chain, Error-chapter detection that triggers retry, and document-edit snapshot rollback used by RedlineAgent. Wire into existing agents and add tests.",
+      "status": "running",
+      "commits": [],
+      "summary": ""
+    },
+    {
+      "number": 7,
+      "direction": "Implement observability: a @traceable decorator (LangSmith-compatible, no-op fallback if env var unset) and a Blob storage uploader for intermediate artifacts. Decorate agent entrypoints and orchestrator activities. Add tests with mocked blob client.",
+      "status": "running",
+      "commits": [],
+      "summary": ""
+    }
+  ],
+  "consecutive_complete": 1,
+  "consecutive_zero_commits": 0,
+  "exploration": {
+    "test_coverage": {
+      "audited": false,
+      "score": null
+    },
+    "error_handling": {
+      "audited": false,
+      "score": null
+    },
+    "security": {
+      "audited": false,
+      "score": null
+    },
+    "code_quality": {
+      "audited": false,
+      "score": null
+    },
+    "documentation": {
+      "audited": false,
+      "score": null
+    },
+    "architecture": {
+      "audited": false,
+      "score": null
+    },
+    "performance": {
+      "audited": false,
+      "score": null
+    },
+    "dx": {
+      "audited": false,
+      "score": null
+    }
+  }
+}

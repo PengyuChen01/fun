@@ -1,0 +1,1 @@
+Sprint 4 complete. Worker shipped `bb593e7`: DurableOrchestrator (async activities, retry/backoff, pluggable TaskStore, injectable HTTP callback) + FastAPI app/routes (3 agent endpoints + /tasks submit/status), 9 new tests passing.

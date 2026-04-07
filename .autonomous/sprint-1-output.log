@@ -1,0 +1,1 @@
+Sprint 1 complete. Scaffolded layered package (api/orchestration/agents/llm_clients/tools/infrastructure) with pyproject.toml and implemented the LLM Abstract Factory across Anthropic, Gemini, and Azure OpenAI with mocked smoke tests.
