@@ -1,1 +1,1 @@
-Done. Scaffolded `src/fun/` with all layers, working `LLMClientFactory` dispatching to Anthropic/Gemini/Azure clients, mocked smoke tests, and verified the import path.
+Sprint 7 complete. Created `observability.py` with `traceable` decorator (langsmith delegation when `LANGSMITH_API_KEY` set, sync/async no-op fallback otherwise) and `BlobArtifactUploader` + `get_uploader()`. Decorated 5 agent entrypoints (`chat`, `redline`, `extract`, `evaluate` x2) and 2 orchestrator methods (`DurableOrchestrator.run`, `Coordinator.run`). All 5 tests pass. Committed as 15fc89a.

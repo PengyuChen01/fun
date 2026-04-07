@@ -1,0 +1,1 @@
+Sprint 5 complete. Commit `98d4c0c`: KeyVault singleton (prewarm + exponential backoff) and ToolInterceptor (allowlist/permissions/data_universe_id injection) wired into supervisor. 12 new tests passing.

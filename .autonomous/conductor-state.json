@@ -14,6 +14,48 @@
       ],
       "summary": "Scaffolded layered Python package under src/fun/ (api, orchestration, agents, llm_clients, tools, infrastructure) with pyproject.toml. Implemented LLMClientFactory dispatching to Anthropic, Gemini, Azure OpenAI clients behind an abstract LLMClient base, plus DB-driven AgentConfig loader and smoke tests with mocked SDKs.",
       "direction_complete": true
+    },
+    {
+      "number": 2,
+      "direction": "Implement LangGraph Supervisor pattern in src/fun/orchestration: a supervisor that routes between a Retrieval sub-agent (temperature=0, bound to 5 RAG tools \u2014 semantic_search, by_chapter, by_chunk, by_page, full_text) and an Analysis sub-agent (temperature=1, no tools). All RAG tools must enforce a data_universe_id filter. Add unit tests with mocked tools/LLM.",
+      "status": "running",
+      "commits": [],
+      "summary": ""
+    },
+    {
+      "number": 3,
+      "direction": "Implement the 5 Agent types in src/fun/agents: ConversationAgent (uses supervisor), RuleEvaluationAgent (Pydantic structured output schema), SchemaExtractionAgent (ReAct loop with 30-min timeout), RedlineAgent (ReAct + MCP Word tool stubs + snapshot/rollback), EffectivenessAgent (2-pass: LLM extraction + deterministic reconciliation). Add unit tests.",
+      "status": "running",
+      "commits": [],
+      "summary": ""
+    },
+    {
+      "number": 4,
+      "direction": "Implement Durable Task long-running execution: Orchestrator that schedules Activities executing LLM calls and notifies the main service via Callback. Add the API route layer (FastAPI) wiring agent endpoints into orchestration. Include tests.",
+      "status": "running",
+      "commits": [],
+      "summary": ""
+    },
+    {
+      "number": 5,
+      "direction": "Implement security and infrastructure: KeyVault singleton with startup pre-warm and exponential-backoff retry, and a tool-call Interceptor that enforces allowlists/permissions and injects data_universe_id. Wire interceptor into the supervisor's tool dispatch.",
+      "status": "running",
+      "commits": [],
+      "summary": ""
+    },
+    {
+      "number": 6,
+      "direction": "Implement fault tolerance: LLM call wrapper with 5-attempt retry, model-tier downgrade fallback chain, Error-chapter detection that triggers retry, and document-edit snapshot rollback used by RedlineAgent. Wire into existing agents and add tests.",
+      "status": "running",
+      "commits": [],
+      "summary": ""
+    },
+    {
+      "number": 7,
+      "direction": "Implement observability: a @traceable decorator (LangSmith-compatible, no-op fallback if env var unset) and a Blob storage uploader for intermediate artifacts. Decorate agent entrypoints and orchestrator activities. Add tests with mocked blob client.",
+      "status": "running",
+      "commits": [],
+      "summary": ""
     }
   ],
   "consecutive_complete": 1,

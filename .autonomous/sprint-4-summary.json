@@ -1,0 +1,13 @@
+{
+  "status": "complete",
+  "commits": [
+    "bb593e7 sprint 4: durable orchestrator + FastAPI routes",
+    "0aea7b6 sprint 3: 5 agent types",
+    "96ed61d sprint 3: 5 agent types (conversation/rule-eval/schema/redline/effectiveness) + tests",
+    "ce57ebe sprint 2: Supervisor + retrieval/analysis sub-agents",
+    "f903dfe sprint 2: langgraph supervisor with retrieval/analysis sub-agents"
+  ],
+  "summary": "Sprint 4: DurableOrchestrator with async activities, retry/backoff, pluggable TaskStore, injectable HTTP callback; FastAPI app/routes wiring 3 agent endpoints plus /tasks submit and status. 9 new tests passing.",
+  "iterations_used": 1,
+  "direction_complete": true
+}

@@ -1,24 +1,25 @@
-I received a task from the project owner. Running as `claude -p` (non-interactive).
+I'm running as `claude -p` non-interactive for the project owner.
 
 Project: /home/chen/fun
-Task: Scaffold a Python project with layered architecture and implement an LLM Abstract Factory. Create `pyproject.toml` (Python 3.11+, deps: pydantic, httpx, sqlalchemy, anthropic, google-generativeai, openai (for Azure)) and the package layout under `src/fun/`:
-  - `api/` (FastAPI stub: `__init__.py`, `routes.py` with empty router)
-  - `orchestration/` (stub coordinator class)
-  - `agents/` (base `Agent` class + DB-driven `AgentConfig` pydantic model + `load_agent_config(agent_id, session)` loader stub against a SQLAlchemy `agent_configs` table with columns id, name, provider, model, system_prompt, temperature)
-  - `llm_clients/` — **the focus**: implement `base.py` with abstract `LLMClient` (async `complete(messages, **kwargs) -> str`), `azure.py`, `gemini.py`, `anthropic.py` concrete clients, and `factory.py` with `LLMClientFactory.create(provider: str, config: dict) -> LLMClient` dispatching by provider name. Each client wraps its SDK and normalizes message format.
-  - `tools/` (stub registry)
-  - `infrastructure/` (stub `db.py` with SQLAlchemy engine/session setup, `settings.py` with pydantic-settings BaseSettings reading API keys from env)
-  - `tests/` with one smoke test per llm_client using mocked SDK calls
-Add `__init__.py` everywhere, a brief `README.md` update describing layout, and ensure `python -c "from fun.llm_clients.factory import LLMClientFactory"` works (install in editable mode is not required — just import structure must be valid).
+Sprint 7 task: Add observability infrastructure.
 
-Context: This is sprint 1, empty repo (only README.md). No existing code. Make sensible choices; prefer minimal stubs over speculative complexity, but the LLM factory must be real working code (just not requiring live API keys).
+1. Create `src/fun/infrastructure/observability.py` with:
+   - `@traceable(name=None, run_type="chain")` decorator. If `LANGSMITH_API_KEY` env var is set, delegate to `langsmith.traceable` (import lazily, fall back to no-op on ImportError). If not set, return a no-op pass-through that preserves function signature and works for both sync and async functions.
+   - `BlobArtifactUploader` class: constructor takes a blob client (duck-typed — anything with `upload_blob(name, data)`); method `upload_artifact(name: str, data: bytes | str, content_type: str = "application/json") -> str` returning a blob URI (e.g. `blob://container/name`). Accept optional `container` arg. Handle str→bytes encoding.
+   - Module-level `get_uploader()` returning a singleton (or None if `BLOB_STORAGE_CONN` env var unset).
 
-I don't have AskUserQuestion. The project owner is monitoring .autonomous/comms.json.
+2. Decorate the main entrypoints of each agent in `src/fun/agents/*.py` (the public `run`/`process`/`execute` method — read each file to find it) with `@traceable(name="agent.<name>")`.
 
-To ask: `python3 -c "import json; json.dump({'status':'waiting','questions':[{'question':'...','header':'...','options':[{'label':'...'}],'multiSelect':False}],'rec':'A'}, open('.autonomous/comms.json','w'))"`
-To wait: `python3 -c "import json,time;\nwhile True:\n d=json.load(open('.autonomous/comms.json'))\n if d.get('status')=='answered':\n  for a in d.get('answers',[]):print(a)\n  break\n time.sleep(3)"`
+3. Decorate orchestrator activities in `src/fun/orchestration/durable.py` and `coordinator.py` similarly.
 
-When done: `python3 -c "import json; json.dump({'status':'done','summary':'...'}, open('.autonomous/comms.json','w'))"`
+4. Tests in `tests/test_observability.py`:
+   - traceable no-op fallback works (sync + async) when env unset
+   - BlobArtifactUploader uploads with mocked blob client (use unittest.mock), verifies bytes encoding and returned URI
+   - get_uploader returns None when env unset
 
-If you discover an out-of-scope issue, log it:
-  `bash "/home/chen/autonomous-skill/scripts/backlog.sh" add "/home/chen/fun" "Title" "Detail" worker`
+Run `pytest tests/test_observability.py -x` and ensure it passes. Then commit with message "sprint 7: observability (traceable + blob uploader)".
+
+Comms protocol:
+- To ask: `python3 -c "import json; json.dump({'status':'waiting','questions':[{'question':'...','header':'...','options':[{'label':'A'}],'multiSelect':False}],'rec':'A'}, open('.autonomous/comms.json','w'))"`
+- To wait for answer: poll `.autonomous/comms.json` for status=='answered'.
+- When done: `python3 -c "import json; json.dump({'status':'done','summary':'...'}, open('.autonomous/comms.json','w'))"`

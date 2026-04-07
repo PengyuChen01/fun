@@ -1,0 +1,1 @@
+Sprint 6 complete. LLMCallWrapper (retry+fallback+error-chapter), DocumentSnapshotManager, RedlineAgent refactored, 9 new tests passing, committed as d02c5f4.

@@ -1,0 +1,13 @@
+{
+  "status": "complete",
+  "commits": [
+    "d02c5f4 sprint 6: fault tolerance (retry/fallback/snapshot)",
+    "6cee6f7 sprint 5: KeyVault + interceptor",
+    "98d4c0c sprint 5: KeyVault + tool interceptor",
+    "6fa1bfe sprint 4: Durable orchestrator + API routes",
+    "bb593e7 sprint 4: durable orchestrator + FastAPI routes"
+  ],
+  "summary": "Sprint 6: LLMCallWrapper with 5-attempt retry, model-tier downgrade chain, error-chapter detection. DocumentSnapshotManager replaces RedlineAgent inline snapshots. 9 new tests passing.",
+  "iterations_used": 1,
+  "direction_complete": true
+}
