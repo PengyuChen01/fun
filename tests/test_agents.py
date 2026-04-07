@@ -103,7 +103,7 @@ def test_redline_agent_rolls_back_on_tool_error():
     with pytest.raises(RuntimeError):
         agent.redline("original-doc")
     # Snapshot stack should have been popped during rollback.
-    assert agent._snapshots == []
+    assert len(agent.snapshots) == 0
 
 
 def test_effectiveness_agent_reconciles_across_documents():

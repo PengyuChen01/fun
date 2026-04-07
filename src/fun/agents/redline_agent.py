@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 from typing import Any, Callable
 
+from fun.infrastructure.doc_snapshot import DocumentSnapshotManager
 from fun.orchestration.supervisor import LLMFn
 
 
@@ -38,13 +39,13 @@ class RedlineAgent:
         if tools:
             self.tools.update(tools)
         self.max_steps = max_steps
-        self._snapshots: list[str] = []
+        self.snapshots: DocumentSnapshotManager[str] = DocumentSnapshotManager()
 
     def snapshot(self, doc: str) -> None:
-        self._snapshots.append(doc)
+        self.snapshots.push(doc)
 
     def rollback(self) -> str:
-        return self._snapshots.pop()
+        return self.snapshots.rollback()
 
     def redline(self, document: str) -> str:
         self.snapshot(document)
@@ -85,5 +86,7 @@ class RedlineAgent:
                 except json.JSONDecodeError:
                     parsed = None
                 if isinstance(parsed, dict) and parsed.get("done"):
-                    return parsed.get("document", current)
+                    result_doc = parsed.get("document", current)
+                    self.snapshots.commit()
+                    return result_doc
         return current
