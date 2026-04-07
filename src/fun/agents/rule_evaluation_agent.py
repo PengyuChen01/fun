@@ -5,6 +5,7 @@ import json
 
 from pydantic import BaseModel
 
+from fun.infrastructure.observability import traceable
 from fun.orchestration.supervisor import LLMFn
 
 
@@ -19,6 +20,7 @@ class RuleEvaluationAgent:
     def __init__(self, llm: LLMFn) -> None:
         self.llm = llm
 
+    @traceable(name="agent.rule_evaluation")
     def evaluate(self, rule: dict, context: str) -> RuleEvaluation:
         messages = [
             {

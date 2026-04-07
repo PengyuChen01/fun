@@ -5,6 +5,7 @@ import json
 import time
 from typing import Any, Callable
 
+from fun.infrastructure.observability import traceable
 from fun.orchestration.supervisor import LLMFn
 
 
@@ -19,6 +20,7 @@ class SchemaExtractionAgent:
         self.tools = tools
         self.timeout_seconds = timeout_seconds
 
+    @traceable(name="agent.schema_extraction")
     def extract(self, document: str) -> dict:
         messages: list[dict] = [
             {
